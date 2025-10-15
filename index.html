@@ -1,0 +1,989 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Guide Complet - Application de Gestion de Stock</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            min-height: 100vh;
+            box-shadow: 0 0 50px rgba(0,0,0,0.2);
+        }
+
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px 20px;
+            text-align: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        header p {
+            font-size: 1.2em;
+            opacity: 0.95;
+        }
+
+        nav {
+            background: #f8f9fa;
+            padding: 15px 20px;
+            border-bottom: 3px solid #667eea;
+            position: sticky;
+            top: 150px;
+            z-index: 99;
+            overflow-x: auto;
+            white-space: nowrap;
+        }
+
+        nav a {
+            display: inline-block;
+            padding: 10px 20px;
+            margin: 5px;
+            background: white;
+            color: #667eea;
+            text-decoration: none;
+            border-radius: 25px;
+            transition: all 0.3s ease;
+            border: 2px solid #667eea;
+            font-weight: 500;
+        }
+
+        nav a:hover {
+            background: #667eea;
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        main {
+            padding: 40px 20px;
+        }
+
+        section {
+            margin-bottom: 60px;
+            scroll-margin-top: 200px;
+        }
+
+        h2 {
+            color: #667eea;
+            font-size: 2em;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid #667eea;
+        }
+
+        h3 {
+            color: #764ba2;
+            font-size: 1.5em;
+            margin: 30px 0 15px 0;
+        }
+
+        h4 {
+            color: #555;
+            font-size: 1.2em;
+            margin: 20px 0 10px 0;
+        }
+
+        .phase {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+            border-left: 5px solid #667eea;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+        }
+
+        .phase h3 {
+            color: #667eea;
+            margin-top: 0;
+        }
+
+        .resource {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 15px 0;
+            border-left: 4px solid #28a745;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            transition: all 0.3s ease;
+        }
+
+        .resource:hover {
+            transform: translateX(5px);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+        }
+
+        .resource-title {
+            font-weight: 600;
+            font-size: 1.1em;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .resource-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 10px 0;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: 500;
+        }
+
+        .badge-free {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .badge-duration {
+            background: #cce5ff;
+            color: #004085;
+        }
+
+        .badge-video {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .badge-interactive {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .resource-link {
+            display: inline-block;
+            margin-top: 10px;
+            padding: 8px 20px;
+            background: #667eea;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        .resource-link:hover {
+            background: #764ba2;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .week-plan {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 15px 0;
+            border-left: 4px solid #667eea;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+
+        .week-plan h4 {
+            color: #667eea;
+            margin-top: 0;
+        }
+
+        .checklist {
+            list-style: none;
+            padding: 0;
+        }
+
+        .checklist li {
+            padding: 10px;
+            margin: 5px 0;
+            background: #f8f9fa;
+            border-radius: 5px;
+            padding-left: 40px;
+            position: relative;
+        }
+
+        .checklist li:before {
+            content: "✅";
+            position: absolute;
+            left: 12px;
+        }
+
+        .exercise {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 15px 0;
+        }
+
+        .exercise h4 {
+            color: #856404;
+            margin-top: 0;
+        }
+
+        .tool {
+            background: #e7f3ff;
+            border-left: 4px solid #17a2b8;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 15px 0;
+        }
+
+        .tip {
+            background: #d4edda;
+            border-left: 4px solid #28a745;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+
+        .tip h4 {
+            color: #155724;
+            margin-top: 0;
+        }
+
+        .warning {
+            background: #f8d7da;
+            border-left: 4px solid #dc3545;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+
+        ol, ul {
+            margin-left: 20px;
+            margin-top: 10px;
+        }
+
+        li {
+            margin: 8px 0;
+        }
+
+        code {
+            background: #f8f9fa;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: 'Courier New', monospace;
+            color: #e83e8c;
+        }
+
+        .timeline {
+            position: relative;
+            padding-left: 40px;
+            margin: 30px 0;
+        }
+
+        .timeline:before {
+            content: '';
+            position: absolute;
+            left: 10px;
+            top: 0;
+            bottom: 0;
+            width: 3px;
+            background: #667eea;
+        }
+
+        .timeline-item {
+            position: relative;
+            padding: 20px;
+            margin-bottom: 20px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+
+        .timeline-item:before {
+            content: '';
+            position: absolute;
+            left: -30px;
+            top: 25px;
+            width: 15px;
+            height: 15px;
+            border-radius: 50%;
+            background: #667eea;
+            border: 3px solid white;
+            box-shadow: 0 0 0 3px #667eea;
+        }
+
+        footer {
+            background: #2c3e50;
+            color: white;
+            text-align: center;
+            padding: 30px 20px;
+            margin-top: 60px;
+        }
+
+        .back-to-top {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: #667eea;
+            color: white;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+            transition: all 0.3s ease;
+            text-decoration: none;
+            font-size: 1.5em;
+        }
+
+        .back-to-top:hover {
+            background: #764ba2;
+            transform: translateY(-5px);
+        }
+
+        @media (max-width: 768px) {
+            header h1 {
+                font-size: 1.8em;
+            }
+
+            nav {
+                top: 120px;
+            }
+
+            section {
+                scroll-margin-top: 160px;
+            }
+
+            .resource-meta {
+                flex-direction: column;
+            }
+
+            .timeline {
+                padding-left: 30px;
+            }
+        }
+
+        @media print {
+            .back-to-top, nav {
+                display: none;
+            }
+
+            .phase, .resource, .week-plan {
+                page-break-inside: avoid;
+            }
+        }
+    </style>
+</head>
+<body id="top">
+    <div class="container">
+        <header>
+            <h1>📚 Guide complet des ressources</h1>
+            <p>Application de gestion des stocks PHP/MySQL</p>
+        </header>
+
+        <nav>
+            <a href="#plan">📋 Plan</a>
+            <a href="#phase1">1️⃣ Fondamentaux</a>
+            <a href="#phase2">2️⃣ PHP/MySQL</a>
+            <a href="#phase3">3️⃣ Avancé</a>
+            <a href="#phase4">4️⃣ APIs</a>
+            <a href="#phase5">5️⃣ Intégration</a>
+            <a href="#parcours">🎓 Parcours</a>
+            <a href="#exercices">💻 Exercices</a>
+            <a href="#outils">🛠️ Outils</a>
+            <a href="#checklist">✅ Checklist</a>
+        </nav>
+
+        <main>
+            <section id="plan">
+                <h2>🎯 Plan d'apprentissage progressif</h2>
+                <p>Ce guide vous accompagne pas à pas dans la construction d'une application complète de gestion de stock. 
+                 <br>   Suivez les phases dans l'ordre pour une progression optimale.</p>
+                
+                <div class="tip">
+                    <h4>💡 Conseil important</h4>
+                    <p><strong>Temps total estimé :</strong> 12-15 semaines (1-2h par jour)</p>
+                    <p><strong>Prérequis :</strong> Aucun ! Ce guide est fait pour les ultra-débutants</p>
+                    <p><strong>Stratégie :</strong> Pratiquer chaque jour plutôt que de longues sessions espacées</p>
+                </div>
+            </section>
+
+            <section id="phase1">
+                <h2>Phase 1️⃣ : Les fondamentaux (2-3 semaines)</h2>
+                
+                <div class="phase">
+                    <h3>HTML & CSS de base</h3>
+                    <p><strong>Pour comprendre :</strong> <code>index.php</code>, <code>login.php</code>, <code>admin.php</code></p>
+                    
+                    <div class="resource">
+                        <div class="resource-title">1. OpenClassrooms - HTML5 et CSS3</div>
+                        <div class="resource-meta">
+                            <span class="badge badge-free">✨ GRATUIT</span>
+                            <span class="badge badge-duration">⏱️ 20h</span>
+                        </div>
+                        <p>📝 Couvre : Structure HTML, balises, CSS, mise en page, Flexbox</p>
+                        <p>🎯 À maîtriser pour : structure des pages, formulaires, styles</p>
+                        <a href="https://openclassrooms.com/fr/courses/1603881-apprenez-a-creer-votre-site-web-avec-html5-et-css3" target="_blank" class="resource-link">Accéder au cours →</a>
+                    </div>
+
+                    <div class="resource">
+                        <div class="resource-title">2. MDN Web Docs - HTML</div>
+                        <div class="resource-meta">
+                            <span class="badge badge-free">✨ GRATUIT</span>
+                        </div>
+                        <p>📖 Documentation de référence complète</p>
+                        <p>🎯 À consulter pour : balises spécifiques, attributs, sémantique</p>
+                        <a href="https://developer.mozilla.org/fr/docs/Learn/HTML" target="_blank" class="resource-link">Voir la doc →</a>
+                    </div>
+
+                    <div class="resource">
+                        <div class="resource-title">3. Flexbox Froggy</div>
+                        <div class="resource-meta">
+                            <span class="badge badge-free">✨ GRATUIT</span>
+                            <span class="badge badge-interactive">🎮 Jeu</span>
+                        </div>
+                        <p>🎮 Apprendre flexbox en jouant</p>
+                        <p>🎯 À maîtriser pour : user-bar, form-group, stats-bar</p>
+                        <a href="https://flexboxfroggy.com/#fr" target="_blank" class="resource-link">Jouer →</a>
+                    </div>
+                </div>
+
+                <div class="phase">
+                    <h3>JavaScript de base</h3>
+                    <p><strong>Pour comprendre :</strong> <code>js/app.js</code></p>
+                    
+                    <div class="resource">
+                        <div class="resource-title">4. OpenClassrooms - JavaScript</div>
+                        <div class="resource-meta">
+                            <span class="badge badge-free">✨ GRATUIT</span>
+                            <span class="badge badge-duration">⏱️ 20h</span>
+                        </div>
+                        <p>📝 Couvre : variables, fonctions, DOM, événements, fetch API</p>
+                        <p>🎯 À maîtriser pour : manipulation du DOM, appels API, gestion d'événements</p>
+                        <a href="https://openclassrooms.com/fr/courses/6175841-apprenez-a-programmer-avec-javascript" target="_blank" class="resource-link">Accéder au cours →</a>
+                    </div>
+
+                    <div class="resource">
+                        <div class="resource-title">5. JavaScript.info</div>
+                        <div class="resource-meta">
+                            <span class="badge badge-free">✨ GRATUIT</span>
+                        </div>
+                        <p>📖 Tutoriel moderne et complet</p>
+                        <p>🎯 Chapitres essentiels : Fondamentaux, DOM, Fetch et requêtes réseau</p>
+                        <a href="https://fr.javascript.info/" target="_blank" class="resource-link">Lire le tutoriel →</a>
+                    </div>
+                </div>
+            </section>
+
+            <section id="phase2">
+                <h2>Phase 2️⃣ : PHP & MySQL (3-4 semaines)</h2>
+                
+                <div class="phase">
+                    <h3>PHP de base</h3>
+                    <p><strong>Pour comprendre :</strong> tous les fichiers <code>.php</code></p>
+                    
+                    <div class="resource">
+                        <div class="resource-title">6. OpenClassrooms - PHP et MySQL</div>
+                        <div class="resource-meta">
+                            <span class="badge badge-free">✨ GRATUIT</span>
+                            <span class="badge badge-duration">⏱️ 20h</span>
+                        </div>
+                        <p>📝 Couvre : syntaxe PHP, variables, boucles, fonctions, MySQL</p>
+                        <p>🎯 À maîtriser pour : toute la logique backend</p>
+                        <a href="https://openclassrooms.com/fr/courses/918836-concevez-votre-site-web-avec-php-et-mysql" target="_blank" class="resource-link">Accéder au cours →</a>
+                    </div>
+
+                    <div class="resource">
+                        <div class="resource-title">7. PHP.net - Documentation officielle</div>
+                        <div class="resource-meta">
+                            <span class="badge badge-free">✨ GRATUIT</span>
+                        </div>
+                        <p>📖 Référence complète</p>
+                        <p>🎯 Fonctions essentielles : htmlspecialchars(), password_hash(), json_encode(), header(), session_start()</p>
+                        <a href="https://www.php.net/manual/fr/" target="_blank" class="resource-link">Voir la doc →</a>
+                    </div>
+                </div>
+
+                <div class="phase">
+                    <h3>MySQL & bases de données</h3>
+                    <p><strong>Pour comprendre :</strong> <code>sql/create_database.sql</code>, <code>config/database.php</code></p>
+                    
+                    <div class="resource">
+                        <div class="resource-title">8. OpenClassrooms - MySQL</div>
+                        <div class="resource-meta">
+                            <span class="badge badge-free">✨ GRATUIT</span>
+                            <span class="badge badge-duration">⏱️ 20h</span>
+                        </div>
+                        <p>📝 Couvre : CREATE, SELECT, INSERT, UPDATE, DELETE, JOIN</p>
+                        <p>🎯 À maîtriser pour : création de tables, requêtes SQL</p>
+                        <a href="https://openclassrooms.com/fr/courses/6971126-implementez-vos-bases-de-donnees-relationnelles-avec-sql" target="_blank" class="resource-link">Accéder au cours →</a>
+                    </div>
+
+                    <div class="resource">
+                        <div class="resource-title">9. SQL Murder Mystery</div>
+                        <div class="resource-meta">
+                            <span class="badge badge-free">✨ GRATUIT</span>
+                            <span class="badge badge-interactive">🎮 Jeu</span>
+                        </div>
+                        <p>🎮 Apprendre SQL en résolvant une enquête</p>
+                        <p>🎯 Pour pratiquer : SELECT, WHERE, JOIN</p>
+                        <a href="https://mystery.knightlab.com/" target="_blank" class="resource-link">Jouer →</a>
+                    </div>
+                </div>
+            </section>
+
+            <section id="phase3">
+                <h2>Phase 3️⃣ : Concepts avancés (2-3 semaines)</h2>
+                
+                <div class="phase">
+                    <h3>PDO & Sécurité</h3>
+                    <p><strong>Pour comprendre :</strong> <code>classes/Auth.php</code>, <code>classes/Product.php</code></p>
+                    
+                    <div class="resource">
+                        <div class="resource-title">10. Grafikart - Tutoriel PDO</div>
+                        <div class="resource-meta">
+                            <span class="badge badge-free">✨ GRATUIT</span>
+                            <span class="badge badge-video">🎥 Vidéo</span>
+                        </div>
+                        <p>📝 Couvre : connexion PDO, requêtes préparées</p>
+                        <p>🎯 À maîtriser pour : Database.php, toutes les classes</p>
+                        <a href="https://grafikart.fr/tutoriels/pdo-mysql-598" target="_blank" class="resource-link">Voir la vidéo →</a>
+                    </div>
+
+                    <div class="resource">
+                        <div class="resource-title">11. OpenClassrooms - POO en PHP</div>
+                        <div class="resource-meta">
+                            <span class="badge badge-free">✨ GRATUIT</span>
+                            <span class="badge badge-duration">⏱️ 15h</span>
+                        </div>
+                        <p>📝 Couvre : classes, méthodes, héritage, Singleton</p>
+                        <p>🎯 À maîtriser pour : Database, Auth, Product</p>
+                        <a href="https://openclassrooms.com/fr/courses/1665806-programmez-en-oriente-objet-en-php" target="_blank" class="resource-link">Accéder au cours →</a>
+                    </div>
+
+                    <div class="resource">
+                        <div class="resource-title">12. OWASP Top 10</div>
+                        <div class="resource-meta">
+                            <span class="badge badge-free">✨ GRATUIT</span>
+                        </div>
+                        <p>📖 Les 10 vulnérabilités les plus critiques</p>
+                        <p>🎯 Essentiels : Injection SQL, XSS, Authentification</p>
+                        <a href="https://owasp.org/www-project-top-ten/" target="_blank" class="resource-link">Lire le guide →</a>
+                    </div>
+
+                    <div class="resource">
+                        <div class="resource-title">13. Grafikart - Sécurité PHP</div>
+                        <div class="resource-meta">
+                            <span class="badge badge-free">✨ GRATUIT</span>
+                            <span class="badge badge-video">🎥 Vidéos</span>
+                        </div>
+                        <p>📝 Couvre : XSS, CSRF, injections SQL, sessions</p>
+                        <p>🎯 À appliquer dans : middleware.php, Auth.php</p>
+                        <a href="https://grafikart.fr/formations/php-securite" target="_blank" class="resource-link">Voir les vidéos →</a>
+                    </div>
+                </div>
+            </section>
+
+            <section id="phase4">
+                <h2>Phase 4️⃣ : APIs REST & JSON (1-2 semaines)</h2>
+                
+                <div class="phase">
+                    <h3>Comprendre les APIs</h3>
+                    <p><strong>Pour comprendre :</strong> dossier <code>api/</code></p>
+                    
+                    <div class="resource">
+                        <div class="resource-title">14. OpenClassrooms - API REST</div>
+                        <div class="resource-meta">
+                            <span class="badge badge-free">✨ GRATUIT</span>
+                            <span class="badge badge-duration">⏱️ 6h</span>
+                        </div>
+                        <p>📝 Couvre : méthodes HTTP, JSON, statuts HTTP</p>
+                        <p>🎯 À maîtriser pour : toutes les APIs (get_products, add_product, etc.)</p>
+                        <a href="https://openclassrooms.com/fr/courses/6573181-adoptez-les-api-rest-pour-vos-projets-web" target="_blank" class="resource-link">Accéder au cours →</a>
+                    </div>
+
+                    <div class="resource">
+                        <div class="resource-title">15. Postman Learning Center</div>
+                        <div class="resource-meta">
+                            <span class="badge badge-free">✨ GRATUIT</span>
+                        </div>
+                        <p>🛠️ Outil pour tester les APIs</p>
+                        <p>🎯 Pour tester : vos fichiers API avant de les connecter au JS</p>
+                        <a href="https://learning.postman.com/" target="_blank" class="resource-link">Voir les tutoriels →</a>
+                    </div>
+                </div>
+            </section>
+
+            <section id="phase5">
+                <h2>Phase 5️⃣ : Intégration Frontend/Backend (2 semaines)</h2>
+                
+                <div class="phase">
+                    <h3>Fetch API & Async/Await</h3>
+                    <p><strong>Pour comprendre :</strong> <code>js/app.js</code> (fonctions API)</p>
+                    
+                    <div class="resource">
+                        <div class="resource-title">16. MDN - Utiliser Fetch</div>
+                        <div class="resource-meta">
+                            <span class="badge badge-free">✨ GRATUIT</span>
+                        </div>
+                        <p>📖 Documentation avec exemples</p>
+                        <p>🎯 À maîtriser pour : loadProducts(), addProduct(), deleteProduct()</p>
+                        <a href="https://developer.mozilla.org/fr/docs/Web/API/Fetch_API/Using_Fetch" target="_blank" class="resource-link">Voir la doc →</a>
+                    </div>
+
+                    <div class="resource">
+                        <div class="resource-title">17. JavaScript.info - Async/Await</div>
+                        <div class="resource-meta">
+                            <span class="badge badge-free">✨ GRATUIT</span>
+                        </div>
+                        <p>📝 Comprendre la programmation asynchrone</p>
+                        <p>🎯 Pour gérer : les appels API, les promesses</p>
+                        <a href="https://fr.javascript.info/async-await" target="_blank" class="resource-link">Lire le tutoriel →</a>
+                    </div>
+                </div>
+            </section>
+
+            <section id="parcours">
+                <h2>🎓 Parcours d'apprentissage recommandé</h2>
+                
+                <div class="timeline">
+                    <div class="timeline-item">
+                        <h4>Semaine 1-2 : HTML/CSS</h4>
+                        <ul class="checklist">
+                            <li>Cours OpenClassrooms HTML/CSS</li>
+                            <li>Créer une page HTML simple avec formulaire</li>
+                            <li>Jouer à Flexbox Froggy</li>
+                            <li>Reproduire la structure de login.php</li>
+                        </ul>
+                    </div>
+
+                    <div class="timeline-item">
+                        <h4>Semaine 3-4 : JavaScript de base</h4>
+                        <ul class="checklist">
+                            <li>Cours OpenClassrooms JavaScript</li>
+                            <li>Manipuler le DOM (ajouter/supprimer des éléments)</li>
+                            <li>Créer un formulaire interactif</li>
+                            <li>Gérer les événements (click, submit)</li>
+                        </ul>
+                    </div>
+
+                    <div class="timeline-item">
+                        <h4>Semaine 5-7 : PHP de base</h4>
+                        <ul class="checklist">
+                            <li>Cours OpenClassrooms PHP/MySQL</li>
+                            <li>Créer un script PHP simple</li>
+                            <li>Afficher des variables avec echo</li>
+                            <li>Créer des boucles et conditions</li>
+                        </ul>
+                    </div>
+
+                    <div class="timeline-item">
+                        <h4>Semaine 8-10 : MySQL & Base de données</h4>
+                        <ul class="checklist">
+                            <li>Cours OpenClassrooms MySQL</li>
+                            <li>Créer une base de données</li>
+                            <li>Faire des requêtes SELECT, INSERT, UPDATE, DELETE</li>
+                            <li>Jouer à SQL Murder Mystery</li>
+                        </ul>
+                    </div>
+
+                    <div class="timeline-item">
+                        <h4>Semaine 11-13 : PDO & POO</h4>
+                        <ul class="checklist">
+                            <li>Cours OpenClassrooms POO</li>
+                            <li>Créer une classe simple</li>
+                            <li>Connecter PHP à MySQL avec PDO</li>
+                            <li>Faire des requêtes préparées</li>
+                        </ul>
+                    </div>
+
+                    <div class="timeline-item">
+                        <h4>Semaine 14-15 : Sécurité</h4>
+                        <ul class="checklist">
+                            <li>Lire OWASP Top 10</li>
+                            <li>Vidéos Grafikart Sécurité</li>
+                            <li>Implémenter htmlspecialchars</li>
+                            <li>Créer un système de login sécurisé</li>
+                        </ul>
+                    </div>
+
+                    <div class="timeline-item">
+                        <h4>Semaine 16-17 : APIs</h4>
+                        <ul class="checklist">
+                            <li>Cours OpenClassrooms APIs REST</li>
+                            <li>Créer une API simple qui retourne du JSON</li>
+                            <li>Tester avec Postman</li>
+                            <li>Appeler l'API depuis JavaScript avec fetch</li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+
+            <section id="exercices">
+                <h2>💻 Exercices pratiques progressifs</h2>
+                
+                <div class="exercise">
+                    <h4>Niveau 1 : Débutant</h4>
+                    <p><strong>Exercice 1 : Créer login.php simplifié</strong></p>
+                    <ul>
+                        <li>HTML avec formulaire username/password</li>
+                        <li>CSS de base pour centrer le formulaire</li>
+                        <li>Sans PHP au début (juste l'interface)</li>
+                    </ul>
+                </div>
+
+                <div class="exercise">
+                    <h4>Niveau 1 : Débutant</h4>
+                    <p><strong>Exercice 2 : Page d'affichage simple</strong></p>
+                    <ul>
+                        <li>Créer index.php qui affiche "Hello World"</li>
+                        <li>Ajouter du CSS</li>
+                        <li>Afficher la date avec PHP</li>
+                    </ul>
+                </div>
+
+                <div class="exercise">
+                    <h4>Niveau 2 : Intermédiaire</h4>
+                    <p><strong>Exercice 3 : Base de données produits simple</strong></p>
+                    <ul>
+                        <li>Créer une table products</li>
+                        <li>Script PHP pour afficher les produits</li>
+                        <li>Formulaire pour ajouter un produit</li>
+                    </ul>
+                </div>
+
+                <div class="exercise">
+                    <h4>Niveau 2 : Intermédiaire</h4>
+                    <p><strong>Exercice 4 : Système de login basique</strong></p>
+                    <ul>
+                        <li>Créer une table users</li>
+                        <li>Page login avec vérification</li>
+                        <li>Utiliser les sessions</li>
+                    </ul>
+                </div>
+
+                <div class="exercise">
+                    <h4>Niveau 3 : Avancé</h4>
+                    <p><strong>Exercice 5 : API REST simple</strong></p>
+                    <ul>
+                        <li>Créer get_products.php qui retourne JSON</li>
+                        <li>JavaScript pour afficher les produits</li>
+                        <li>Ajouter un produit via API</li>
+                    </ul>
+                </div>
+
+                <div class="exercise">
+                    <h4>Niveau 3 : Avancé</h4>
+                    <p><strong>Exercice 6 : Application complète</strong></p>
+                    <ul>
+                        <li>Assembler tous les fichiers</li>
+                        <li>Ajouter la sécurité (CSRF, XSS)</li>
+                        <li>Tester l'application</li>
+                    </ul>
+                </div>
+            </section>
+
+            <section id="outils">
+                <h2>🛠️ Outils indispensables</h2>
+                
+                <div class="tool">
+                    <h4>18. XAMPP</h4>
+                    <div class="resource-meta">
+                        <span class="badge badge-free">✨ GRATUIT</span>
+                    </div>
+                    <p>🖥️ Serveur local (Apache + MySQL + PHP)</p>
+                    <p>🎯 Nécessaire pour : exécuter l'application en local</p>
+                    <a href="https://www.apachefriends.org/fr/index.html" target="_blank" class="resource-link">Télécharger →</a>
+                </div>
+
+                <div class="tool">
+                    <h4>19. Visual Studio Code</h4>
+                    <div class="resource-meta">
+                        <span class="badge badge-free">✨ GRATUIT</span>
+                    </div>
+                    <p>⌨️ Éditeur de code</p>
+                    <p>🔌 Extensions recommandées : PHP Intelephense, HTML CSS Support, JavaScript snippets, Live Server</p>
+                    <a href="https://code.visualstudio.com/" target="_blank" class="resource-link">Télécharger →</a>
+                </div>
+
+                <div class="tool">
+                    <h4>20. phpMyAdmin</h4>
+                    <div class="resource-meta">
+                        <span class="badge badge-free">✨ GRATUIT</span>
+                    </div>
+                    <p>🗄️ Interface graphique pour MySQL (inclus dans XAMPP)</p>
+                    <p>🎯 Pour créer : bases, tables, visualiser les données</p>
+                </div>
+
+                <div class="tool">
+                    <h4>21. Chrome DevTools</h4>
+                    <div class="resource-meta">
+                        <span class="badge badge-free">✨ GRATUIT</span>
+                    </div>
+                    <p>🔍 Outils de débogage (F12 dans Chrome)</p>
+                    <p>🎯 Pour déboguer : JavaScript, requêtes réseau, DOM</p>
+                </div>
+            </section>
+
+            <section id="checklist">
+                <h2>✅ Checklist de compétences à acquérir</h2>
+                
+                <div class="week-plan">
+                    <h4>HTML/CSS</h4>
+                    <ul class="checklist">
+                        <li>Créer une structure HTML valide</li>
+                        <li>Utiliser les balises sémantiques</li>
+                        <li>Créer un formulaire</li>
+                        <li>Utiliser Flexbox pour la mise en page</li>
+                        <li>Appliquer des styles CSS</li>
+                        <li>Rendre une page responsive</li>
+                    </ul>
+                </div>
+
+                <div class="week-plan">
+                    <h4>JavaScript</h4>
+                    <ul class="checklist">
+                        <li>Manipuler le DOM (querySelector, createElement)</li>
+                        <li>Gérer les événements (addEventListener)</li>
+                        <li>Faire des appels API avec fetch</li>
+                        <li>Utiliser async/await</li>
+                        <li>Manipuler les données JSON</li>
+                        <li>Créer des fonctions</li>
+                    </ul>
+                </div>
+
+                <div class="week-plan">
+                    <h4>PHP</h4>
+                    <ul class="checklist">
+                        <li>Comprendre la syntaxe de base</li>
+                        <li>Utiliser les variables et constantes</li>
+                        <li>Créer des boucles et conditions</li>
+                        <li>Créer des fonctions</li>
+                        <li>Utiliser les classes et objets</li>
+                        <li>Gérer les sessions</li>
+                        <li>Sécuriser les entrées utilisateur</li>
+                    </ul>
+                </div>
+
+                <div class="week-plan">
+                    <h4>MySQL</h4>
+                    <ul class="checklist">
+                        <li>Créer une base de données</li>
+                        <li>Créer des tables avec des relations</li>
+                        <li>Faire des requêtes SELECT</li>
+                        <li>Insérer des données (INSERT)</li>
+                        <li>Modifier des données (UPDATE)</li>
+                        <li>Supprimer des données (DELETE)</li>
+                    </ul>
+                </div>
+
+                <div class="week-plan">
+                    <h4>PDO & Sécurité</h4>
+                    <ul class="checklist">
+                        <li>Se connecter à MySQL</li>
+                        <li>Utiliser les requêtes préparées</li>
+                        <li>Récupérer les résultats (fetch, fetchAll)</li>
+                        <li>Gérer les erreurs avec try/catch</li>
+                        <li>Comprendre XSS et utiliser htmlspecialchars</li>
+                        <li>Comprendre CSRF et utiliser des tokens</li>
+                        <li>Hasher les mots de passe</li>
+                    </ul>
+                </div>
+            </section>
+
+            <section>
+                <h2>🎯 Objectif final</h2>
+                <div class="tip">
+                    <h4>À la fin de ce parcours, vous serez capable de :</h4>
+                    <ul class="checklist">
+                        <li>Créer une application web complète de A à Z</li>
+                        <li>Gérer une base de données MySQL</li>
+                        <li>Créer des APIs REST</li>
+                        <li>Sécuriser une application web</li>
+                        <li>Comprendre l'architecture MVC</li>
+                        <li>Déboguer vos erreurs de façon autonome</li>
+                    </ul>
+                </div>
+            </section>
+
+            <section>
+                <h2>📞 Besoin d'aide ?</h2>
+                <div class="warning">
+                    <h4>Ressources de dépannage</h4>
+                    <ul>
+                        <li><strong>Stack Overflow FR :</strong> <a href="https://fr.stackoverflow.com/" target="_blank">fr.stackoverflow.com</a></li>
+                        <li><strong>Forum OpenClassrooms :</strong> <a href="https://openclassrooms.com/fr/forum" target="_blank">openclassrooms.com/forum</a></li>
+                        <li><strong>Discord Grafikart :</strong> <a href="https://grafikart.fr/discord" target="_blank">grafikart.fr/discord</a></li>
+                    </ul>
+                </div>
+
+                <div class="tip">
+                    <h4>💡 Conseils importants</h4>
+                    <ul>
+                        <li>🔍 Google est votre ami (chercher en anglais donne plus de résultats)</li>
+                        <li>📖 La documentation officielle est votre meilleure ressource</li>
+                        <li>💬 Les forums sont là pour aider</li>
+                        <li>🐛 Les erreurs sont normales et formatrices</li>
+                        <li>💪 La persévérance est la clé !</li>
+                    </ul>
+                </div>
+            </section>
+        </main>
+
+        <footer>
+            <h3>🚀 Bon courage dans votre apprentissage !</h3>
+            <p>Ce guide est conçu pour vous accompagner pas à pas dans la construction de votre application.</p>
+            <p style="margin-top: 20px; opacity: 0.8;">Créé avec ❤️ pour les ultra-débutants</p>
+        </footer>
+    </div>
+
+    <a href="#top" class="back-to-top" title="Retour en haut">↑</a>
+
+    <script>
+        // Scroll fluide pour les ancres
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+
+        const backToTop = document.querySelector('.back-to-top');
+
+// Cache le bouton au départ
+backToTop.style.display = 'none';
+
+// Affiche ou cache selon la position du scroll
+window.addEventListener('scroll', () => {
+  backToTop.style.display = (window.scrollY > 300) ? 'flex' : 'none';
+});
+
+    </script>
+</body>
+</html>
